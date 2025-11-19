@@ -1,0 +1,2 @@
+# rubix
+Basic Rubix Cube
