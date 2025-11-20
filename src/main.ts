@@ -8,6 +8,8 @@ async function main() {
   
   // Setup UI
   setupUI(game);
+
+  game.scramble().then(() => game.autoSolve());
 }
 
 function setupUI(game: Game) {
@@ -24,6 +26,10 @@ function setupUI(game: Game) {
   btnScramble.innerText = 'Scramble';
   btnScramble.onclick = () => game.scramble();
   
+  const btnSolve = document.createElement('button');
+  btnSolve.innerText = 'Solve';
+  btnSolve.onclick = () => game.autoSolve();
+  
   const btnReset = document.createElement('button');
   btnReset.innerText = 'Reset';
   btnReset.onclick = () => game.reset();
@@ -33,6 +39,7 @@ function setupUI(game: Game) {
   help.className = 'help-text';
   
   controls.appendChild(btnScramble);
+  controls.appendChild(btnSolve);
   controls.appendChild(btnReset);
   
   uiContainer.appendChild(title);

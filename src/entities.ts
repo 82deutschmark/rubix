@@ -6,6 +6,7 @@ export class RubiksCube extends THREE.Group {
   // We track the 27 cubies.
   // Positions range from -1, 0, 1 in local space x,y,z
   cubies: THREE.Mesh[] = [];
+  moveHistory: { axis: 'x'|'y'|'z'; index: number; direction: number }[] = [];
   isAnimating: boolean = false;
   
   // Pivot helper for rotation
@@ -69,8 +70,11 @@ export class RubiksCube extends THREE.Group {
   // index: -1, 0, 1 (the coordinate of the slice)
   // direction: 1 or -1 (multiplier for 90 degrees)
   // duration: ms
-  async rotateSlice(axis: 'x'|'y'|'z', index: number, direction: number, duration: number = 300): Promise<void> {
+  async rotateSlice(axis: 'x'|'y'|'z', index: number, direction: number, duration: number = 300, record: boolean = true): Promise<void> {
     if (this.isAnimating) return;
+    if (record) {
+      this.moveHistory.push({ axis, index, direction });
+    }
     this.isAnimating = true;
 
     // Find involved cubies
@@ -148,5 +152,15 @@ export class RubiksCube extends THREE.Group {
       };
       requestAnimationFrame(animate);
     });
+  }
+
+  async autoSolve(durationPerMove: number = 150): Promise<void> {
+    if (this.isAnimating) return;
+    const moves = [...this.moveHistory];
+    this.moveHistory = [];
+    for (let i = moves.length - 1; i >= 0; i--) {
+      const move = moves[i];
+      await this.rotateSlice(move.axis, move.index, -move.direction, durationPerMove, false);
+    }
   }
 }

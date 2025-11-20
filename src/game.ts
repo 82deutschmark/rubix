@@ -317,14 +317,13 @@ export class Game {
     this.cube.rotateSlice(rotAxisName, sliceIndex, rotDir);
   }
   
-  async scramble() {
+  async scramble(moveCount: number = 60) {
     if (this.cube.isAnimating) return;
     const axes: ('x'|'y'|'z')[] = ['x','y','z'];
     const indices = [-1, 0, 1];
     const dirs = [1, -1];
     
-    // Fast scramble: multiple moves
-    const count = 20;
+    const count = moveCount;
     for (let i=0; i<count; i++) {
       const ax = axes[Math.floor(Math.random()*3)];
       const idx = indices[Math.floor(Math.random()*3)];
@@ -339,6 +338,11 @@ export class Game {
      this.scene.remove(this.cube);
      this.cube = new RubiksCube();
      this.scene.add(this.cube);
+  }
+
+  async autoSolve() {
+    if (this.cube.isAnimating) return;
+    await this.cube.autoSolve();
   }
 
   animate() {
